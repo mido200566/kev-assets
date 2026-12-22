@@ -1,3 +1,5 @@
+import pytest
+
 from kevassets.match import (AFFECTED, NOT_AFFECTED, UNKNOWN, check_version,
                              find_candidates, normalise)
 
@@ -61,10 +63,34 @@ def test_normalise():
 KEV = [{"cve": "CVE-1", "vendor": "Apache", "product": "Log4j2"},
        {"cve": "CVE-2", "vendor": "Oracle", "product": "HTTP Server Plug-in"}]
 ALIASES = [{"vendor": "Apache", "product": "Log4j", "kev_vendor": "Apache",
-            "kev_product": "Log4j2", "cpe_vendor": "apache", "cpe_product": "log4j"}]
+            "kev_product": "Log4j2", "cpe_vendor": "apache", "cpe_product": "log4j",
+            "catch_all": ""}]
 
 
 def test_alias_then_exact_name_and_nothing_fuzzy():
-    assert find_candidates("apache", "LOG4J", ALIASES, KEV) == {"CVE-1": {("apache", "log4j")}}
-    assert find_candidates("Apache", "Log4j2", ALIASES, KEV) == {"CVE-1": set()}
+    cpes = {("apache", "log4j")}
+    assert find_candidates("apache", "LOG4J", ALIASES, KEV) == {"CVE-1": (cpes, False)}
+    assert find_candidates("Apache", "Log4j2", ALIASES, KEV) == {"CVE-1": (set(), False)}
     assert find_candidates("Oracle", "HTTP Server", ALIASES, KEV) == {}
+
+
+@pytest.mark.parametrize("version, bounds", [
+    ("9", {"start_inc": "9.0.1", "end_exc": "9.0.99"}),
+    ("2.4", {"exact": "2.4.49"}),
+    ("9.0", {"end_exc": "9.0.31"}),
+])
+def test_short_version_is_unknown(version, bounds):
+    assert status(version, nvd_range(**bounds)) == UNKNOWN
+
+
+def test_short_version_clearly_outside_is_still_not_affected():
+    assert status("8", nvd_range(start_inc="9.0.1", end_exc="9.0.99")) == NOT_AFFECTED
+
+
+@pytest.mark.parametrize("version, bounds", [
+    ("15.2.986", {"exact": "2019", "update_label": "cumulative_update_12"}),
+    ("15.2.986", {"end_exc": "2019"}),
+    ("2019", {"end_exc": "15.2.1544"}),
+])
+def test_other_numbering_scheme_is_unknown(version, bounds):
+    assert status(version, nvd_range(**bounds)) == UNKNOWN

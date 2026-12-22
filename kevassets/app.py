@@ -2,6 +2,7 @@
 import argparse
 import sys
 from contextlib import closing
+from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
@@ -10,7 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from kevassets.db import ROOT, connect
+from kevassets.db import LIVE_NOTE, NVD_NOTICE, ROOT, connect
 from kevassets.rank import not_mapped, patch_list
 
 COLUMNS = ["tag", "cve", "status", "internet_facing", "ransomware", "criticality",
@@ -35,18 +36,27 @@ def table(rows, columns):
     return f"<table border=1 cellpadding=4><tr>{head}</tr>{body}</table>"
 
 
+def is_old(run):
+    """Live data older than two days means the daily run is not happening."""
+    age = datetime.now(timezone.utc) - datetime.fromisoformat(run["time"])
+    return run["note"] == LIVE_NOTE and age > timedelta(days=2)
+
+
 def page(conn, title, content):
     """Common layout with the data source, age and any fetch errors."""
     run = conn.execute("SELECT * FROM runs ORDER BY id DESC LIMIT 1").fetchone()
     banner = "No data loaded yet."
     if run:
         banner = f"KEV {run['kev_version']}, loaded {run['time']}. {run['note']}"
+        if is_old(run):
+            banner += " STALE DATA, older than 2 days: run the daily update."
         if run["errors"]:
             banner += f" STALE DATA, a fetch failed: {run['errors']}"
     return HTMLResponse(
         f"<!doctype html><meta charset='utf-8'><title>{escape(title)}</title>"
         f"<p><a href='/'>Assets</a> | <a href='/patch-list'>Patch list</a></p>"
-        f"<p><b>{escape(banner)}</b></p><h1>{escape(title)}</h1>{content}")
+        f"<p><b>{escape(banner)}</b></p><h1>{escape(title)}</h1>{content}"
+        f"<hr><footer>{NVD_NOTICE}</footer>")
 
 
 def create_app(db_path):

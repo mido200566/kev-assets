@@ -86,8 +86,13 @@ Do not commit a real inventory.
 1. **Normalise** names: lowercase, punctuation and spaces collapsed.
 2. **Candidates:** look the vendor/product pair up in the alias table, otherwise require an exact KEV
    name. No fuzzy matching. Software with no match is listed as "no KEV name match".
+   KEV sometimes files a CVE under a broad name ("Multiple Products", "Microsoft", "Apache"). Those
+   alias rows are marked `catch_all`: if NVD has ranges for the CVE but none for this product, it is
+   `NOT_AFFECTED`; if NVD has no ranges at all, it is `UNKNOWN`.
 3. **Version check** against NVD `cpeMatch` ranges: `AFFECTED`, `NOT_AFFECTED` or `UNKNOWN`. Only
-   dotted numbers are compared; `1.0.1f` or `13.1-48.47` give `UNKNOWN`.
+   dotted numbers are compared; `1.0.1f` or `13.1-48.47` give `UNKNOWN`. So do a short version that
+   a bound only extends (`9` against `9.0.99`) and a year number against a build number
+   (Exchange `15.2.986` against `2019`).
 4. **Ranking** is a sort, not a score: AFFECTED before UNKNOWN, internet-facing first, known
    ransomware use first, higher criticality, higher EPSS, earlier KEV due date. The order is a
    judgement call. KEV due dates are deadlines for US federal agencies, used here as an urgency hint.
@@ -137,17 +142,30 @@ The same three errors as above, plus one false alarm: OpenSSL 3.0.13 is `UNKNOWN
 CVE-2014-0160 (Heartbleed). The real NVD range ends at `1.0.1g`, and versions with letters are not
 compared, so the matcher cannot rule it out. The synthetic fixture had hidden this.
 
-On the full KEV catalogue the same inventory gave 118 matches: 34 AFFECTED, 31 UNKNOWN,
-53 NOT_AFFECTED, for a patch list of 65 rows (31 UNKNOWN). The extra CVEs have **no expected
+On the full KEV catalogue the same inventory gave 161 matches: 46 AFFECTED, 48 UNKNOWN,
+67 NOT_AFFECTED, for a patch list of 94 rows (48 UNKNOWN). An earlier run had only 118 matches
+because the alias table lacked several KEV spellings; those CVEs were silently missed. The table
+above did not change, because none of them are in the KEV excerpt it counts. The extra CVEs have **no expected
 outcomes**, so their accuracy is PENDING.
 
 ## Limitations
 
 - A wrong alias or an incomplete NVD range can give a false `NOT_AFFECTED`, which hides a real flaw.
-- A missing alias gives no match at all. Check the "no KEV name match" list.
+- **KEV spells one product many ways, and a spelling missing from `aliases.csv` is silently missed,
+  even for software that shows as mapped.** The "no KEV name match" list does not reveal this. The
+  table was checked by eye against one catalogue version (2026.12.18) for the sample products only;
+  new CVEs can arrive under new names.
+- A missing alias for a product gives no match at all. Check the "no KEV name match" list.
+- A catch-all entry is dropped as `NOT_AFFECTED` if NVD omits this product or uses another CPE name.
+- The alias table lists only some CPE names (for example NetScaler ADC, not NetScaler Gateway).
+- Numbering differences other than year against build (for example marketing against internal
+  versions) can still give a wrong answer.
+- Confluence Server rows also use the Data Center CPE, which can over-report.
 - NVD AND/OR conditions ("only when running on ...") and the CPE edition field are ignored.
 - Distro packages with backported fixes can show as AFFECTED.
-- Versions must use the same numbering scheme as NVD.
+- Versions should use the same numbering scheme as NVD.
+- `STALE DATA` appears when a download failed or live data is more than 2 days old.
+- The NVD terms of use have not been read and accepted yet (PENDING).
 - NVD does not add version data to every CVE quickly; those rows stay `UNKNOWN`.
 - The app has no login and listens only on 127.0.0.1. Do not expose it. So the QR codes open on the
   same computer only; scanning with a phone does not work in this version.

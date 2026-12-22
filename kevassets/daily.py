@@ -6,7 +6,8 @@ from http.client import HTTPException
 from pathlib import Path
 
 from kevassets import fetch
-from kevassets.db import DATA, ROOT, connect, kev_rows, read_csv, rebuild
+from kevassets.db import (DATA, LIVE_NOTE, NVD_NOTICE, ROOT, connect, kev_rows,
+                          read_csv, rebuild)
 from kevassets.match import find_candidates
 
 FETCH_ERRORS = (OSError, ValueError, KeyError, HTTPException)
@@ -65,7 +66,7 @@ def run(inventory, db_path, cache):
     nvd_paths = [p for p in (cache / "nvd" / f"{c}.json" for c in cves) if p.exists()]
     rebuild(conn, inventory, kev_path, nvd_paths,
             epss_path if epss_path.exists() else None,
-            note="Live KEV, NVD and EPSS data", errors=errors)
+            note=LIVE_NOTE, errors=errors)
     conn.close()
     return errors
 
@@ -80,6 +81,7 @@ def main():
     for error in errors:
         print("ERROR", error)
     print(f"Done, {len(errors)} errors. Database: {args.db}")
+    print(NVD_NOTICE)
     sys.exit(1 if errors else 0)
 
 

@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from kevassets.app import create_app
-from kevassets.db import connect
+from kevassets.db import LIVE_NOTE, connect
 from kevassets.labels import asset_url, write_sheet
 
 
@@ -49,3 +49,20 @@ def test_label_holds_only_the_asset_address(tmp_path, conn):
     assert write_sheet(conn, path) == 10
     html = path.read_text(encoding="utf-8")
     assert html.count("<svg") == 10 and "web team" not in html
+
+
+def test_every_page_has_the_nvd_notice(client):
+    assert "not endorsed or certified by the NVD" in client.get("/").text
+
+
+@pytest.mark.parametrize("note, time, stale", [
+    (LIVE_NOTE, "2000-01-01T00:00:00+00:00", True),
+    (LIVE_NOTE, "2999-01-01T00:00:00+00:00", False),
+    ("SYNTHETIC", "2000-01-01T00:00:00+00:00", False),
+])
+def test_old_live_data_is_marked_stale(db_path, client, note, time, stale):
+    conn = connect(db_path)
+    with conn:
+        conn.execute("UPDATE runs SET note = ?, time = ?", (note, time))
+    conn.close()
+    assert ("STALE" in client.get("/").text) is stale

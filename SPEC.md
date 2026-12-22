@@ -32,7 +32,7 @@ daily run; tests, pinned dependencies, GitHub Actions, README, EXPLAIN.md.
 | Source | Used for | Terms | Verification |
 |---|---|---|---|
 | [CISA KEV JSON](https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json) | Exploited CVEs, due date, ransomware flag | [CC0 1.0](https://www.cisa.gov/sites/default/files/licenses/kev/license.txt). No CISA logo or DHS seal, no implied endorsement. Third-party links keep their own terms | VERIFIED at source. Feed seen: version 2026.12.18, 1861 entries |
-| [NVD CVE API 2.0](https://nvd.nist.gov/developers/vulnerabilities) | Affected CPE version ranges | [Terms of use](https://nvd.nist.gov/developers/terms-of-use): expected to require a "not endorsed or certified by the NVD" notice and to rate-limit requests | UNVERIFIED: the page could not be retrieved. Not yet read |
+| [NVD CVE API 2.0](https://nvd.nist.gov/developers/vulnerabilities) | Affected CPE version ranges | [Terms of use](https://nvd.nist.gov/developers/terms-of-use): expected to require a "not endorsed or certified by the NVD" notice and to rate-limit requests | UNVERIFIED: the page could not be retrieved. PENDING: not yet read |
 | [FIRST EPSS](https://www.first.org/epss/) | Exploitation probability | [FAQ](https://www.first.org/epss/faq): free to use, attribution requested. No named licence found | PARTLY VERIFIED: redistribution terms UNVERIFIED |
 | Inventory | Demo and tests | Written for this project, **SYNTHETIC**, fake hosts and tags | n/a |
 

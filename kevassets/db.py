@@ -8,6 +8,8 @@ from pathlib import Path
 
 from kevassets.match import rematch
 
+NVD_NOTICE = "This product uses the NVD API but is not endorsed or certified by the NVD."
+LIVE_NOTE = "Live KEV, NVD and EPSS data"
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
@@ -17,7 +19,7 @@ CREATE TABLE IF NOT EXISTS assets (id INTEGER PRIMARY KEY, tag TEXT UNIQUE, name
 CREATE TABLE IF NOT EXISTS software (id INTEGER PRIMARY KEY, asset_id INTEGER, vendor TEXT,
     product TEXT, version TEXT, mapped INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS aliases (vendor TEXT, product TEXT, kev_vendor TEXT,
-    kev_product TEXT, cpe_vendor TEXT, cpe_product TEXT);
+    kev_product TEXT, cpe_vendor TEXT, cpe_product TEXT, catch_all TEXT);
 CREATE TABLE IF NOT EXISTS kev (cve TEXT PRIMARY KEY, vendor TEXT, product TEXT, name TEXT,
     due_date TEXT, ransomware INTEGER);
 CREATE TABLE IF NOT EXISTS nvd_ranges (cve TEXT, cpe_vendor TEXT, cpe_product TEXT, exact TEXT,
@@ -32,6 +34,10 @@ CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, time TEXT, kev_version 
 def connect(path):
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
+    # The aliases table is reloaded on every run, so recreating it loses nothing.
+    columns = [r["name"] for r in conn.execute("PRAGMA table_info(aliases)")]
+    if columns and "catch_all" not in columns:
+        conn.execute("DROP TABLE aliases")
     conn.executescript(SCHEMA)
     return conn
 
@@ -101,7 +107,7 @@ def rebuild(conn, inventory, kev_path, nvd_paths=(), epss_path=None,
         load_inventory(conn, inventory)
         for row in read_csv(aliases):
             conn.execute("INSERT INTO aliases VALUES (:vendor, :product, :kev_vendor, "
-                         ":kev_product, :cpe_vendor, :cpe_product)", row)
+                         ":kev_product, :cpe_vendor, :cpe_product, :catch_all)", row)
         for row in kev_rows(kev_path):
             conn.execute("INSERT INTO kev VALUES (:cve, :vendor, :product, :name, "
                          ":due_date, :ransomware)", row)

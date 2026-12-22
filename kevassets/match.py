@@ -14,17 +14,20 @@ def normalise(name):
 
 
 def find_candidates(vendor, product, aliases, kev_entries):
-    """Return {cve: set of (cpe_vendor, cpe_product)} for one inventory row.
+    """Return {cve: (set of (cpe_vendor, cpe_product), catch_all)} for one row.
 
     Alias rows are used first. Without one, the names must equal the KEV names
     (after normalise), and the CPE set stays empty. No fuzzy matching.
     """
     pair = (normalise(vendor), normalise(product))
     targets = {}  # (kev vendor, kev product) -> set of CPE pairs
+    catch_all = set()  # KEV names like "Multiple Products" that cover other software too
     for alias in aliases:
         if (normalise(alias["vendor"]), normalise(alias["product"])) == pair:
             key = (normalise(alias["kev_vendor"]), normalise(alias["kev_product"]))
             targets.setdefault(key, set()).add((alias["cpe_vendor"], alias["cpe_product"]))
+            if alias["catch_all"] == "yes":
+                catch_all.add(key)
     if not targets:
         targets = {pair: set()}
 
@@ -32,9 +35,23 @@ def find_candidates(vendor, product, aliases, kev_entries):
     all_cpes = set().union(*targets.values())
     found = {}
     for entry in kev_entries:
-        if (normalise(entry["vendor"]), normalise(entry["product"])) in targets:
-            found[entry["cve"]] = all_cpes
+        key = (normalise(entry["vendor"]), normalise(entry["product"]))
+        if key in targets:
+            found[entry["cve"]] = (all_cpes, key in catch_all)
     return found
+
+
+def is_year(number):
+    return 1990 <= number <= 2100
+
+
+def comparable(version, bound):
+    """False when comparing the two numbers could give a wrong answer."""
+    # "9" or "2.4" may be any 9.x or 2.4.x release, compared with 9.0.99 or 2.4.49.
+    if len(version) < len(bound) and bound[:len(version)] == version:
+        return False
+    # Different numbering, for example Exchange build 15.2 against product year 2019.
+    return is_year(version[0]) == is_year(bound[0])
 
 
 def in_range(version, row):
@@ -54,7 +71,7 @@ def in_range(version, row):
         if bound is None:
             continue
         number = parse(bound)
-        if number is None:
+        if number is None or not comparable(version, number):
             unsure = True
         elif not passes(compare(version, number)):
             return False  # one failed bound is enough to be outside
@@ -104,9 +121,13 @@ def rematch(conn):
         has_alias = any((normalise(a["vendor"]), normalise(a["product"])) == pair for a in aliases)
         conn.execute("UPDATE software SET mapped = ? WHERE id = ?",
                      (int(bool(found) or has_alias), item["id"]))
-        for cve, cpes in found.items():
-            ranges = conn.execute("SELECT * FROM nvd_ranges WHERE cve = ?", (cve,)).fetchall()
-            ranges = [r for r in ranges if (r["cpe_vendor"], r["cpe_product"]) in cpes]
-            status, reason = check_version(item["version"], ranges)
+        for cve, (cpes, catch_all) in found.items():
+            all_ranges = conn.execute("SELECT * FROM nvd_ranges WHERE cve = ?", (cve,)).fetchall()
+            ranges = [r for r in all_ranges if (r["cpe_vendor"], r["cpe_product"]) in cpes]
+            if catch_all and all_ranges and not ranges:
+                # NVD says which products the catch-all entry is about, and this is not one.
+                status, reason = NOT_AFFECTED, "catch-all KEV entry, NVD lists other products only"
+            else:
+                status, reason = check_version(item["version"], ranges)
             conn.execute("INSERT INTO matches VALUES (?, ?, ?, ?)",
                          (item["id"], cve, status, reason))
