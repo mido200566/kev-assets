@@ -1,0 +1,28 @@
+vendor,product,kev_vendor,kev_product,cpe_vendor,cpe_product
+Apache,Log4j,Apache,Log4j2,apache,log4j
+Apache,HTTP Server,Apache,HTTP Server,apache,http_server
+Apache,Tomcat,Apache,Tomcat,apache,tomcat
+Apache,ActiveMQ,Apache,ActiveMQ,apache,activemq
+Atlassian,Confluence Server,Atlassian,Confluence,atlassian,confluence_server
+Atlassian,Confluence Server,Atlassian,Confluence Server,atlassian,confluence_server
+Atlassian,Confluence Server,Atlassian,Confluence Data Center and Server,atlassian,confluence_server
+Atlassian,Confluence Server,Atlassian,Confluence Server and Data Center,atlassian,confluence_server
+Atlassian,Confluence Server,Atlassian,Confluence Server and Data Server,atlassian,confluence_server
+Atlassian,Confluence Server,Atlassian,Confluence Server/Data Center,atlassian,confluence_server
+Progress,MOVEit Transfer,Progress,MOVEit Transfer,progress,moveit_transfer
+7-Zip,7-Zip,7-Zip,7-Zip,7-zip,7-zip
+Jenkins,Jenkins,Jenkins,Jenkins,jenkins,jenkins
+Jenkins,Jenkins,Jenkins,Jenkins Command Line Interface (CLI),jenkins,jenkins
+JetBrains,TeamCity,JetBrains,TeamCity,jetbrains,teamcity
+GitLab,GitLab,GitLab,GitLab,gitlab,gitlab
+GitLab,GitLab,GitLab,GitLab CE/EE,gitlab,gitlab
+RARLAB,WinRAR,RARLAB,WinRAR,rarlab,winrar
+Fortinet,FortiOS,Fortinet,FortiOS,fortinet,fortios
+Fortinet,FortiOS,Fortinet,FortiOS and FortiProxy,fortinet,fortios
+Citrix,NetScaler ADC,Citrix,NetScaler ADC and NetScaler Gateway,citrix,netscaler_application_delivery_controller
+Microsoft,Exchange Server,Microsoft,Exchange Server,microsoft,exchange_server
+Roundcube,Webmail,Roundcube,Roundcube Webmail,roundcube,webmail
+ConnectWise,ScreenConnect,ConnectWise,ScreenConnect,connectwise,screenconnect
+OpenSSL,OpenSSL,OpenSSL,OpenSSL,openssl,openssl
+Exim,Exim,Exim,Exim,exim,exim
+Exim,Exim,Exim,Exim Internet Mailer,exim,exim

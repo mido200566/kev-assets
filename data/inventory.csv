@@ -1,0 +1,31 @@
+tag,name,owner_role,criticality,internet_facing,vendor,product,version
+KA-001,web-01,web team,3,yes,Apache,HTTP Server,2.4.49
+KA-001,web-01,web team,3,yes,Apache,Tomcat,9.0.98
+KA-001,web-01,web team,3,yes,OpenSSL,OpenSSL,1.0.1f
+KA-002,web-02,web team,2,yes,Apache,HTTP Server,2.4.51
+KA-002,web-02,web team,2,yes,Apache,Tomcat,10.1.35
+KA-002,web-02,web team,2,yes,PostgreSQL,PostgreSQL,16.1
+KA-003,wiki-01,it ops,2,no,Atlassian,Confluence Server,8.5.1
+KA-003,wiki-01,it ops,2,no,Apache,Log4j,2.17.1
+KA-004,files-01,it ops,3,yes,Progress,MOVEit Transfer,2023.0.0
+KA-004,files-01,it ops,3,yes,7-Zip,7-Zip,24.09
+KA-005,build-01,dev team,2,no,Jenkins,Jenkins,2.426.3
+KA-005,build-01,dev team,2,no,JetBrains,TeamCity,2023.11.3
+KA-005,build-01,dev team,2,no,GitLab,GitLab,16.5.1
+KA-005,build-01,dev team,2,no,Apache,ActiveMQ,5.18.3
+KA-006,dev-laptop-01,dev team,1,no,RARLAB,WinRAR,6.22
+KA-006,dev-laptop-01,dev team,1,no,7-Zip,7-Zip,23.01
+KA-006,dev-laptop-01,dev team,1,no,ExampleCorp,Timesheet Tool,1.4
+KA-007,vpn-01,network team,3,yes,Fortinet,FortiOS,7.4.2
+KA-007,vpn-01,network team,3,yes,Citrix,NetScaler ADC,13.1-48.47
+KA-008,mail-01,it ops,3,yes,Microsoft,Exchange Server,2019 CU12
+KA-008,mail-01,it ops,3,yes,Roundcube,Webmail,1.4.9
+KA-008,mail-01,it ops,3,yes,Exim,Exim,4.97
+KA-009,support-01,helpdesk,2,yes,ConnectWise,ScreenConnect,23.9.7
+KA-009,support-01,helpdesk,2,yes,RARLAB,WinRAR,7.13
+KA-009,support-01,helpdesk,2,yes,ExampleCorp,Ticket Portal,3.2.0
+KA-010,app-01,dev team,3,no,Apache,Log4j,2.14.1
+KA-010,app-01,dev team,3,no,Apache,Apache Tomcat,9.0.30
+KA-010,app-01,dev team,3,no,Apache,ActiveMQ,5.17.5
+KA-010,app-01,dev team,3,no,OpenSSL,OpenSSL,3.0.13
+KA-010,app-01,dev team,3,no,JetBrains,TeamCity,
