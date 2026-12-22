@@ -122,7 +122,24 @@ network.
 
 ### Run with live data
 
-PENDING-LIVE
+Run once on 2026-12-22: real KEV (catalogue 2026.12.18), real NVD ranges and EPSS, on the same
+**synthetic inventory**. Downloads finished with 0 errors. Live responses are not committed, and a
+later run can give different numbers.
+
+Against the same 38 AI-drafted pairs (only the CVEs in the KEV excerpt are counted):
+
+| Method | Pairs flagged | Precision | Recall |
+|---|---|---|---|
+| Substring baseline | 37 | 0.54 | 0.87 |
+| kev-assets, live NVD | 23 | 0.91 | 0.91 |
+
+The same three errors as above, plus one false alarm: OpenSSL 3.0.13 is `UNKNOWN` for
+CVE-2014-0160 (Heartbleed). The real NVD range ends at `1.0.1g`, and versions with letters are not
+compared, so the matcher cannot rule it out. The synthetic fixture had hidden this.
+
+On the full KEV catalogue the same inventory gave 118 matches: 34 AFFECTED, 31 UNKNOWN,
+53 NOT_AFFECTED, for a patch list of 65 rows (31 UNKNOWN). The extra CVEs have **no expected
+outcomes**, so their accuracy is PENDING.
 
 ## Limitations
 
